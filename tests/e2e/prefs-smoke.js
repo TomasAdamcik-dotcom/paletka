@@ -4,7 +4,7 @@
 import Adw from 'gi://Adw?version=1';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import 'gi://Gtk?version=4.0';
+import Gtk from 'gi://Gtk?version=4.0';
 
 Gio.Resource.load('/usr/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource')._register();
 
@@ -38,6 +38,17 @@ if (mode === 'browsers') {
     if (window.visible_page_name !== 'browsers')
         throw new Error('no Browsers page');
 }
+// The app name and its version are shown in the header, as in PowerDeck.
+const labels = [];
+const collect = w => {
+    if (w instanceof Gtk.Label)
+        labels.push(w.label);
+    for (let c = w.get_first_child(); c; c = c.get_next_sibling())
+        collect(c);
+};
+collect(window);
+if (!labels.includes('Paletka') || !labels.includes(metadata['version-name']))
+    throw new Error(`no name and version in the window: ${labels.slice(0, 12).join(' | ')}`);
 window.connect('close-request', () => loop.quit());
 window.present();
 GLib.timeout_add(GLib.PRIORITY_DEFAULT, Number(seconds) * 1000, () => {
