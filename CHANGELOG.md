@@ -2,6 +2,11 @@
 
 All notable changes to Paletka. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- The original look carries the distribution's name (*Fedora*, *Debian*, *Manjaro*, ...)
+  in the Theme menu and in the preferences; *Ubuntu* on Ubuntu as before.
+
 ## 1.2.0 — 2026-12-18
 
 - **GNOME Shell 48, 49, 50 and 51:** tested on Ubuntu 26.04 (50), Fedora 45 and Manjaro (51),

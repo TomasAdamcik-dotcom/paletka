@@ -14,6 +14,14 @@ function makeStore() {
     return {store, userDir, logs};
 }
 
+test('store: the original look is named after the distribution', () => {
+    const userDir = `${tmpDir()}/themes`;
+    const store = new ThemeStore({builtinDir: `${EXT_DIR}/themes`, userDir, fs, systemName: 'Fedora'});
+    assertEq(store.loadAll()[0].name, 'Fedora');
+    assertEq(store.get('ubuntu').name, 'Fedora');
+    assertEq(store.get('solarized').name, 'Solarized');
+});
+
 test('store: built-ins load first with empty user dir', () => {
     const {store} = makeStore();
     assertEq(store.loadAll().map(f => f.id), BUILTINS);

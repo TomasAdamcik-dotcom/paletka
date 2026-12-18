@@ -15,6 +15,7 @@ const {FamilyEditorPage} = await import(`file://${extDir}/lib/prefs/familyEditor
 const {GioFs} = await import(`file://${extDir}/lib/adapters.js`);
 const {defaultPaths} = await import(`file://${extDir}/lib/paths.js`);
 const {ThemeStore} = await import(`file://${extDir}/lib/store.js`);
+const {distroName} = await import(`file://${extDir}/lib/distro.js`);
 
 const metadata = JSON.parse(new TextDecoder().decode(GLib.file_get_contents(`${extDir}/metadata.json`)[1]));
 metadata.path = extDir;
@@ -49,6 +50,9 @@ const collect = w => {
 collect(window);
 if (!labels.includes('Paletka') || !labels.includes(metadata['version-name']))
     throw new Error(`no name and version in the window: ${labels.slice(0, 12).join(' | ')}`);
+// The original look is named after the distribution.
+if (mode === 'list' && !labels.includes(`Restore ${distroName()} Defaults`))
+    throw new Error(`no restore button for ${distroName()}: ${labels.join(' | ')}`);
 window.connect('close-request', () => loop.quit());
 window.present();
 GLib.timeout_add(GLib.PRIORITY_DEFAULT, Number(seconds) * 1000, () => {

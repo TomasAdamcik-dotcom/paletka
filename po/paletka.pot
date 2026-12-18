@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-12 15:25+0100\n"
+"POT-Creation-Date: 2026-12-18 06:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,56 +17,56 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension/extension.js:323 extension/extension.js:566
+#: extension/extension.js:353 extension/extension.js:596
 msgid "Paletka"
 msgstr ""
 
-#: extension/extension.js:384
+#: extension/extension.js:414
 msgid "Theme changed"
 msgstr ""
 
-#: extension/extension.js:384
+#: extension/extension.js:414
 msgid "Open apps will use the new colors after they are reopened."
 msgstr ""
 
-#: extension/extension.js:535
+#: extension/extension.js:565
 msgid "Old color settings found"
 msgstr ""
 
-#: extension/extension.js:536
+#: extension/extension.js:566
 #, javascript-format
 msgid ""
 "%s pins light colors with the old @define-color syntax. Apps may be "
-"unreadable in dark mode when you switch back to Ubuntu. Move or delete that "
-"file if you see this."
+"unreadable in dark mode when you switch back to %s. Move or delete that file "
+"if you see this."
 msgstr ""
 
-#: extension/extension.js:551
+#: extension/extension.js:581
 #, javascript-format
 msgid "VS Code theme for %s is not installed"
 msgstr ""
 
-#: extension/extension.js:552
+#: extension/extension.js:582
 msgid "Install it so VS Code switches together with the desktop theme."
 msgstr ""
 
-#: extension/extension.js:555
+#: extension/extension.js:585
 msgid "Install theme"
 msgstr ""
 
-#: extension/extension.js:581
+#: extension/extension.js:611
 msgid "VS Code theme was not installed"
 msgstr ""
 
-#: extension/extension.js:582
+#: extension/extension.js:612
 msgid "The VS Code command line (code) was not found."
 msgstr ""
 
-#: extension/extension.js:585
+#: extension/extension.js:615
 msgid "VS Code theme installed"
 msgstr ""
 
-#: extension/extension.js:585
+#: extension/extension.js:615
 msgid "VS Code now follows the desktop theme."
 msgstr ""
 
@@ -152,13 +152,13 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: extension/lib/prefs/familyEditorPage.js:48 extension/lib/toggle.js:63
-#: extension/lib/toggle.js:78
+#: extension/lib/prefs/familyEditorPage.js:48 extension/lib/toggle.js:65
+#: extension/lib/toggle.js:80
 msgid "Light"
 msgstr ""
 
-#: extension/lib/prefs/familyEditorPage.js:49 extension/lib/toggle.js:63
-#: extension/lib/toggle.js:78
+#: extension/lib/prefs/familyEditorPage.js:49 extension/lib/toggle.js:65
+#: extension/lib/toggle.js:80
 msgid "Dark"
 msgstr ""
 
@@ -191,7 +191,7 @@ msgid "Back to automatic"
 msgstr ""
 
 #: extension/lib/prefs/familyEditorPage.js:184
-#: extension/lib/prefs/familyListPage.js:82
+#: extension/lib/prefs/familyListPage.js:83
 msgid "Custom"
 msgstr ""
 
@@ -308,122 +308,124 @@ msgstr ""
 msgid "Color theme"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:16
-#: extension/lib/prefs/familyListPage.js:25
+#: extension/lib/prefs/familyListPage.js:17
+#: extension/lib/prefs/familyListPage.js:26
 msgid "Themes"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:26
+#: extension/lib/prefs/familyListPage.js:27
 msgid "Pick a theme here or in the Theme tile of Quick Settings."
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:29
+#: extension/lib/prefs/familyListPage.js:30
 msgid "New Theme"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:31
+#: extension/lib/prefs/familyListPage.js:32
 msgid "Import…"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:39
+#: extension/lib/prefs/familyListPage.js:40
 msgid "Restore"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:40
+#: extension/lib/prefs/familyListPage.js:41
+#, javascript-format
 msgid ""
-"Switch back to your original Ubuntu look. Do this before uninstalling the "
+"Switch back to your original %s look. Do this before uninstalling the "
 "extension."
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:42
-msgid "Restore Ubuntu Defaults"
+#: extension/lib/prefs/familyListPage.js:43
+#, javascript-format
+msgid "Restore %s Defaults"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:82
+#: extension/lib/prefs/familyListPage.js:83
 msgid "Built-in"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:84
+#: extension/lib/prefs/familyListPage.js:85
 msgid "Your original look"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:91
+#: extension/lib/prefs/familyListPage.js:92
 msgid "Apply"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:93
+#: extension/lib/prefs/familyListPage.js:94
 msgid "Edit"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:94
+#: extension/lib/prefs/familyListPage.js:95
 msgid "Duplicate"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:96
+#: extension/lib/prefs/familyListPage.js:97
 msgid "Export…"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:98
-#: extension/lib/prefs/familyListPage.js:138
+#: extension/lib/prefs/familyListPage.js:99
+#: extension/lib/prefs/familyListPage.js:139
 msgid "Delete"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:119
+#: extension/lib/prefs/familyListPage.js:120
 #, javascript-format
 msgid "%s (copy)"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:126
+#: extension/lib/prefs/familyListPage.js:127
 msgid "My Theme"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:134
+#: extension/lib/prefs/familyListPage.js:135
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:135
+#: extension/lib/prefs/familyListPage.js:136
 msgid "This theme will be removed permanently."
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:137
+#: extension/lib/prefs/familyListPage.js:138
 msgid "Cancel"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:152
+#: extension/lib/prefs/familyListPage.js:153
 msgid "Theme files (JSON)"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:158
+#: extension/lib/prefs/familyListPage.js:159
 msgid "Export Theme"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:168
+#: extension/lib/prefs/familyListPage.js:169
 msgid "Theme exported"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:178
+#: extension/lib/prefs/familyListPage.js:179
 msgid "Import Theme"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:189
+#: extension/lib/prefs/familyListPage.js:190
 #, javascript-format
 msgid "Imported “%s”"
 msgstr ""
 
-#: extension/lib/prefs/familyListPage.js:191
+#: extension/lib/prefs/familyListPage.js:192
 #, javascript-format
 msgid "Cannot import: %s"
 msgstr ""
 
-#: extension/lib/toggle.js:23 extension/lib/toggle.js:31
+#: extension/lib/toggle.js:23 extension/lib/toggle.js:33
 msgid "Theme"
 msgstr ""
 
-#: extension/lib/toggle.js:26
+#: extension/lib/toggle.js:29
 msgid "Open theme menu"
 msgstr ""
 
-#: extension/lib/toggle.js:35
+#: extension/lib/toggle.js:37
 msgid "Settings…"
 msgstr ""

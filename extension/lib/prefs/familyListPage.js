@@ -9,6 +9,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {BUILTIN_IDS, SYSTEM_ID, duplicateFamily, isSystem, resolveActiveId} from '../model.js';
 import {FamilyEditorPage} from './familyEditorPage.js';
 import {fmt} from '../format.js';
+import {distroName} from '../distro.js';
 
 export const FamilyListPage = GObject.registerClass(
 class FamilyListPage extends Adw.PreferencesPage {
@@ -37,9 +38,9 @@ class FamilyListPage extends Adw.PreferencesPage {
 
         const restoreGroup = new Adw.PreferencesGroup({
             title: _('Restore'),
-            description: _('Switch back to your original Ubuntu look. Do this before uninstalling the extension.'),
+            description: fmt(_('Switch back to your original %s look. Do this before uninstalling the extension.'), distroName()),
         });
-        const restore = new Adw.ButtonRow({title: _('Restore Ubuntu Defaults')});
+        const restore = new Adw.ButtonRow({title: fmt(_('Restore %s Defaults'), distroName())});
         restore.connect('activated', () => this._apply(SYSTEM_ID));
         restoreGroup.add(restore);
         this.add(restoreGroup);

@@ -25,7 +25,7 @@ docs/                   user guides, this file, superpowers/ design history
 
 | Key | Type | Meaning |
 |---|---|---|
-| `active-family` | s | id of the applied family; `ubuntu` = original look |
+| `active-family` | s | id of the applied family; `ubuntu` = original look, shown under the distribution's name (`lib/distro.js`, `NAME` from os-release without "Linux") |
 | `last-custom-family` | s | family the Theme tile switches to when clicked |
 | `restart-background-services` | b | restart portal / Files / Software after a family switch |
 

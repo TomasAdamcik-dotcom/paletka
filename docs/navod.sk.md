@@ -9,8 +9,8 @@ verziou.
 - GNOME Shell 48, 49, 50 alebo 51. Robená pre Ubuntu 26.04 (GNOME 50); vyskúšaná aj na
   Fedore 45 a Manjare (GNOME 51), Fedore 43 (GNOME 49) a Debiane 13 (GNOME 48).
 - Linux Mint (Cinnamon) a iné prostredia bez GNOME Shellu nie sú podporované.
-- Pôvodný vzhľad, ku ktorému sa Paletka vracia, sa na každej distribúcii volá *Ubuntu*: je to
-  tvoj pôvodný vzhľad, nech bol akýkoľvek.
+- Pôvodný vzhľad, ku ktorému sa Paletka vracia, je tvoj pôvodný vzhľad a nesie meno tvojej
+  distribúcie (*Ubuntu*, *Fedora*, *Debian*, …). Tento návod ho volá Ubuntu.
 - Na GNOME 48 sa už otvorené GTK4 aplikácie prepnú na svetlé/tmavé až po znovuotvorení; od
   GNOME 49 hneď.
 - Voliteľne: VS Code, Ptyxis alebo GNOME Terminal, GNOME Text Editor.

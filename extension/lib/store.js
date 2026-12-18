@@ -2,11 +2,14 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {BUILTIN_IDS, validateFamily, normalizeFamily, uniqueId} from './model.js';
+import {distroName} from './distro.js';
+import {BUILTIN_IDS, SYSTEM_ID, validateFamily, normalizeFamily, uniqueId} from './model.js';
 
 export class ThemeStore {
-    constructor({builtinDir, userDir, fs, log = console.warn}) {
+    // systemName: what the original look is called (the distribution's name).
+    constructor({builtinDir, userDir, fs, systemName = distroName(), log = console.warn}) {
         this._builtinDir = builtinDir;
+        this._systemName = systemName;
         this._userDir = userDir;
         this._fs = fs;
         this._log = log;
@@ -37,8 +40,15 @@ export class ThemeStore {
         return ok ? {family: normalizeFamily(obj)} : {error: errors.join('; ')};
     }
 
+    _builtin(id) {
+        const family = this._parse(`${this._builtinDir}/${id}.json`).family ?? null;
+        if (family?.id === SYSTEM_ID)
+            family.name = this._systemName;
+        return family;
+    }
+
     _builtins() {
-        return BUILTIN_IDS.map(id => this._parse(`${this._builtinDir}/${id}.json`).family).filter(Boolean);
+        return BUILTIN_IDS.map(id => this._builtin(id)).filter(Boolean);
     }
 
     _userFamilies() {
@@ -76,7 +86,7 @@ export class ThemeStore {
 
     get(id) {
         if (BUILTIN_IDS.includes(id))
-            return this._parse(`${this._builtinDir}/${id}.json`).family ?? null;
+            return this._builtin(id);
         if (!/^[a-z0-9-]+$/.test(id))
             return null;
         const path = `${this._userDir}/${id}.json`;

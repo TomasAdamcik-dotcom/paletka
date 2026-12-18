@@ -9,8 +9,8 @@ comes as a *family* with a light and a dark variant.
 - GNOME Shell 48, 49, 50 or 51. Made for Ubuntu 26.04 (GNOME 50); also tested on Fedora 45
   and Manjaro (GNOME 51), Fedora 43 (GNOME 49) and Debian 13 (GNOME 48).
 - Linux Mint (Cinnamon) and other desktops without GNOME Shell are not supported.
-- The plain look Paletka returns to is called *Ubuntu* on every distribution: it is your
-  original look, whatever it was.
+- The plain look Paletka returns to is your original look and carries your distribution's
+  name (*Ubuntu*, *Fedora*, *Debian*, ...). This guide calls it Ubuntu.
 - On GNOME 48, GTK4 apps that are already open switch light/dark when they are reopened;
   from GNOME 49 they switch right away.
 - Optional: VS Code (for themed VS Code), Ptyxis or GNOME Terminal, GNOME Text Editor.

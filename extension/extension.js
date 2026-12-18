@@ -21,6 +21,7 @@ import {Services} from './lib/services.js';
 import {ThemeStore} from './lib/store.js';
 import {ThemeIndicator} from './lib/toggle.js';
 import {fmt} from './lib/format.js';
+import {distroName} from './lib/distro.js';
 import {installVscodeExtensions} from './lib/vscodeInstaller.js';
 import {continuousActivity, sampleIo, findProcesses} from './lib/activity.js';
 import {BROWSERS, installHost, removeHost} from './lib/browsers.js';
@@ -562,8 +563,8 @@ export default class PaletkaExtension extends Extension {
         for (const warning of warnings ?? []) {
             if (warning.code === 'legacy-gtk-css') {
                 Main.notify(_('Old color settings found'),
-                    _('%s pins light colors with the old @define-color syntax. Apps may be unreadable in dark mode when you switch back to Ubuntu. Move or delete that file if you see this.')
-                        .replace('%s', warning.path.replace(GLib.get_home_dir(), '~')));
+                    fmt(_('%s pins light colors with the old @define-color syntax. Apps may be unreadable in dark mode when you switch back to %s. Move or delete that file if you see this.'),
+                        warning.path.replace(GLib.get_home_dir(), '~'), distroName()));
             } else if (warning.code === 'vscode-theme-missing') {
                 this._suggestVscodeInstall(warning);
             }
