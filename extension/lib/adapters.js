@@ -30,6 +30,10 @@ export class GioFs {
     // Replaces the file atomically, keeping the permissions of an existing one
     // (e.g. a private 0600 settings file).
     writeText(path, text) {
+        // Most writes repeat what is there (every login, every light/dark
+        // switch): skip the new file and its flush to disk.
+        if (this.readText(path) === text)
+            return;
         this.mkdirp(GLib.path_get_dirname(path));
         const file = Gio.File.new_for_path(path);
         let mode = null;
@@ -71,8 +75,13 @@ export class GioFs {
         const names = [];
         const en = Gio.File.new_for_path(path).enumerate_children('standard::name',
             Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null);
-        for (let info; (info = en.next_file(null));)
-            names.push(info.get_name());
+        try {
+            for (let info; (info = en.next_file(null));)
+                names.push(info.get_name());
+        } finally {
+            // Not left to the garbage collector: the shell would hold the descriptor.
+            en.close(null);
+        }
         return names.sort();
     }
 

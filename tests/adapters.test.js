@@ -21,6 +21,32 @@ test('adapters: GioFs round trip', () => {
     assertEq(fs.exists(`${d}/copy`), false);
 });
 
+test('adapters: listDir closes the directory right away', () => {
+    const fs = new GioFs();
+    const d = tmpDir();
+    fs.writeText(`${d}/a.txt`, 'x');
+    const openFds = () => fs.listDir('/proc/self/fd').length;
+    const before = openFds();
+    for (let i = 0; i < 100; i++)
+        fs.listDir(d);
+    // listDir('/proc/self/fd') itself holds one while it reads.
+    assertEq(openFds() - before, 0);
+});
+
+test('adapters: writeText leaves a file with the same contents alone', () => {
+    const fs = new GioFs();
+    const path = `${tmpDir()}/same.css`;
+    fs.writeText(path, 'a { color: red; }');
+    const inode = () => Gio.File.new_for_path(path).query_info('unix::inode', Gio.FileQueryInfoFlags.NONE, null)
+        .get_attribute_uint64('unix::inode');
+    const before = inode();
+    fs.writeText(path, 'a { color: red; }');
+    // replace_contents() writes a new file over the old one, with a new inode.
+    assertEq(inode(), before);
+    fs.writeText(path, 'a { color: blue; }');
+    assertEq(fs.readText(path), 'a { color: blue; }');
+});
+
 test('adapters: GioSettingsAdapter.exists', () => {
     const s = new GioSettingsAdapter();
     assert(s.exists({schema: 'org.gnome.desktop.interface', key: 'gtk-theme'}));
