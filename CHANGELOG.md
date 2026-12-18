@@ -2,7 +2,7 @@
 
 All notable changes to Paletka. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.2.0 — 2026-12-18
 
 - **GNOME Shell 48, 49, 50 and 51:** tested on Ubuntu 26.04 (50), Fedora 45 and Manjaro (51),
   Fedora 43 (49) and Debian 13 (48) with `scripts/compat-matrix.sh`. On GNOME 48 (GTK 4.18)
