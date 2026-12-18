@@ -37,7 +37,8 @@ test('the extension says hello so Paletka shows it as connected', async () => {
         const end = Date.now() + 3000;
         while (!fs.existsSync(seen) && Date.now() < end)
             await new Promise(r => setTimeout(r, 50));
-        assert.equal(JSON.parse(fs.readFileSync(seen, 'utf8')).version, '1.1.0');
+        const {version} = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+        assert.equal(JSON.parse(fs.readFileSync(seen, 'utf8')).version, version);
     } finally {
         await env.close();
     }

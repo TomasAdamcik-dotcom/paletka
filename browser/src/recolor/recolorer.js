@@ -5,6 +5,8 @@
 import {parseRgb, saturation, toCss} from './colors.js';
 import {mapBackground, mapText, mapBorder, isNeutralGradient} from './mapping.js';
 
+// Inline properties Paletka writes; their original values come back on revert().
+const INLINE_PROPS = ['color', 'background-color', 'background-image', 'border-color'];
 const SKIP = new Set(['HEAD', 'SCRIPT', 'STYLE', 'LINK', 'META', 'TITLE', 'TEMPLATE', 'NOSCRIPT', 'BR',
     'IMG', 'VIDEO', 'CANVAS', 'PICTURE', 'IFRAME', 'EMBED', 'OBJECT']);
 const COLOR_FN = /(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi;
@@ -228,9 +230,10 @@ export class Recolorer {
         this._removed = [];
         for (const el of this._touched) {
             const info = this._info.get(el);
-            for (const [prop, [value, priority]] of Object.entries(info.inline)) {
-                if (value)
-                    el.style.setProperty(prop, value, priority);
+            for (const prop of INLINE_PROPS) {
+                const original = info.inline?.[prop];
+                if (original)
+                    el.style.setProperty(prop, original[0], original[1]);
                 else
                     el.style.removeProperty(prop);
             }
@@ -369,9 +372,14 @@ export class Recolorer {
         const stops = s.backgroundImage.includes('gradient')
             ? (s.backgroundImage.match(COLOR_FN) ?? []).map(c => this._parse(c) ?? {r: 0, g: 0, b: 0, a: 0})
             : null;
-        const inline = {};
-        for (const prop of ['color', 'background-color', 'background-image', 'border-color'])
-            inline[prop] = [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)];
+        // Most elements have none: keep nothing for them (big pages hold
+        // hundreds of thousands of these records).
+        let inline = null;
+        for (const prop of INLINE_PROPS) {
+            const value = el.style.getPropertyValue(prop);
+            if (value)
+                (inline ??= {})[prop] = [value, el.style.getPropertyPriority(prop)];
+        }
         return {
             // The page background is the style element's job.
             bg: el === this._doc.documentElement ? null : this._parse(s.backgroundColor),
@@ -381,7 +389,7 @@ export class Recolorer {
             neutralGradient: stops !== null && isNeutralGradient(stops),
             // Icons drawn with a mask show their background color like text.
             mask: (s.maskImage || s.webkitMaskImage || 'none') !== 'none',
-            isLink: el.tagName === 'A' || !!el.closest?.('a'),
+            isLink: el.tagName === 'A' || (parentInfo ? parentInfo.isLink : !!el.closest?.('a')),
             inline,
             wroteColor: false,
         };
