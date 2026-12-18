@@ -2,7 +2,7 @@
 
 All notable changes to Paletka. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.2.1 — 2026-12-18
 
 - The original look carries the distribution's name (*Fedora*, *Debian*, *Manjaro*, ...)
   in the Theme menu and in the preferences; *Ubuntu* on Ubuntu as before.
