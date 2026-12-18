@@ -1,12 +1,18 @@
 # Paletka — návod
 
-Paletka jedným klikom zmení farby celej plochy Ubuntu: horný panel a menu, aplikácie,
+Paletka jedným klikom zmení farby celej plochy GNOME: horný panel a menu, aplikácie,
 terminál, textový editor, VS Code, tapetu a ikony. Každá téma je *rodina* so svetlou a tmavou
 verziou.
 
 ## Požiadavky
 
-- Ubuntu 26.04 (GNOME Shell 50).
+- GNOME Shell 48, 49, 50 alebo 51. Robená pre Ubuntu 26.04 (GNOME 50); vyskúšaná aj na
+  Fedore 45 a Manjare (GNOME 51), Fedore 43 (GNOME 49) a Debiane 13 (GNOME 48).
+- Linux Mint (Cinnamon) a iné prostredia bez GNOME Shellu nie sú podporované.
+- Pôvodný vzhľad, ku ktorému sa Paletka vracia, sa na každej distribúcii volá *Ubuntu*: je to
+  tvoj pôvodný vzhľad, nech bol akýkoľvek.
+- Na GNOME 48 sa už otvorené GTK4 aplikácie prepnú na svetlé/tmavé až po znovuotvorení; od
+  GNOME 49 hneď.
 - Voliteľne: VS Code, Ptyxis alebo GNOME Terminal, GNOME Text Editor.
 
 ## Inštalácia
@@ -63,10 +69,17 @@ režimu.
 3. Nainštaluj rozšírenie:
    - **Chrome / Chromium:** stiahni `paletka-chrome.zip` z
      [najnovšieho vydania](https://github.com/TomasAdamcik-dotcom/paletka/releases/latest) a
-     rozbaľ ho. Otvor `chrome://extensions`, zapni **Režim pre vývojárov**, klikni na
-     **Načítať rozbalené** a vyber rozbalený priečinok.
-   - **Firefox:** nainštaluj doplnok Paletka z najnovšieho vydania (`paletka-firefox.xpi`,
-     podpísaný Mozillou) tak, že súbor otvoríš vo Firefoxe.
+     rozbaľ ho do priečinka, ktorý si necháš (napríklad `~/paletka-chrome`). Otvor
+     `chrome://extensions`, zapni **Režim pre vývojárov**, klikni na **Načítať rozbalené** a
+     vyber ten priečinok. Chrome z neho rozšírenie načítava pri každom spustení, preto ho
+     nemaž.
+     *Aktualizácia:* rozbaľ nový `paletka-chrome.zip` do toho istého priečinka (nahraď súbory)
+     a v `chrome://extensions` klikni na šípku na opätovné načítanie na karte Paletka.
+   - **Firefox:** doplnok zatiaľ nie je podpísaný Mozillou, preto ho vydanie neobsahuje a
+     Firefox ho nevie nainštalovať natrvalo. Ak ho chceš vyskúšať už teraz, zostav ho zo
+     zdrojákov (`make browser`), otvor `about:debugging#/runtime/this-firefox`, klikni na
+     **Načítať dočasný doplnok…** a vyber `browser/dist/firefox/manifest.json`. Vydrží, kým
+     Firefox nezavrieš.
 4. **Len Firefox zo snapu (Ubuntu):** prvýkrát sa Ubuntu opýta, či môže Firefox spustiť Paletku.
    Otázka sa ukáže, len keď je Firefox aktívne okno — klikni do Firefoxu a zvoľ **Povoliť**.
 5. Riadok v Paletke ukáže **Aktívne**.

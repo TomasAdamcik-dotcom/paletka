@@ -1,6 +1,6 @@
 # Paletka — technical documentation
 
-GNOME Shell 50 ESM extension, UUID `paletka@adamciktomas.github.io`, settings schema
+GNOME Shell 48–51 ESM extension, UUID `paletka@adamciktomas.github.io`, settings schema
 `org.gnome.shell.extensions.paletka`, gettext domain `paletka`.
 
 ## Repository layout
@@ -57,7 +57,7 @@ selection, panel and OSD colors) from the six base colors, then applies `overrid
 | Target | Mechanism | Live? |
 |---|---|---|
 | GNOME Shell | generated stylesheet `~/.cache/paletka/shell-<id>-<variant>.css` loaded with `St.ThemeContext` | yes |
-| GTK4 / libadwaita | `~/.config/gtk-4.0/gtk.css` with libadwaita CSS variables, dark values under `@media (prefers-color-scheme: dark)` | light/dark yes, new family on app restart |
+| GTK4 / libadwaita | `~/.config/gtk-4.0/gtk.css` with libadwaita CSS variables, dark values under `@media (prefers-color-scheme: dark)` (GTK 4.20+, GNOME 49+; on GNOME 48 only the current variant, rewritten at each switch) | light/dark yes (48: on app restart), new family on app restart |
 | GTK3 and Electron | named themes `~/.local/share/themes/paletka-<id>-<light\|dark>` that `@import` adw-gtk3 and override its `@define-color`s; `gtk-theme` is switched | yes |
 | Accent | `accent-color` set to the nearest GNOME accent | yes |
 | Ptyxis | palette files in `~/.local/share/org.gnome.Ptyxis/palettes`, profile `palette` key, `interface-style` forced to `system` | yes |
@@ -123,7 +123,8 @@ recordings) — and Files / Software are quit and restarted:
   (`/proc/<pid>/stat`, catches large deletes). While busy, the restart is retried every 30 s.
   The activity checks back up the inhibitor where no session manager runs.
 - Only one Files restart runs at a time; switches made meanwhile get one more restart.
-  Windows are reopened with `org.freedesktop.FileManager1.ShowFolders`.
+  Windows are reopened with `org.freedesktop.FileManager1.ShowFolders` (Files 51 opens them
+  as tabs of one window).
 - Apps without windows are quit once their last window closes.
 
 ## Enable and disable
@@ -147,6 +148,9 @@ recordings) — and Files / Software are quit and restarted:
 `QuickMenuToggle` with one row per family and Dark/Light `St.Button`s. Signals:
 `family-selected`, `variant-selected(id, dark)`, `edit-requested`. The stock Dark Style tile
 is hooked so that clicking it while a custom family is active switches to `ubuntu`.
+The tile is placed right after Dark Style (private `quickSettings._darkMode`). Quick Settings
+creates its stock tiles asynchronously, so they can arrive after Paletka is enabled; the tile
+is placed again at idle after each batch of new tiles (`child-added` on the grid).
 
 ## Notifications
 
@@ -160,6 +164,11 @@ is hooked so that clicking it while a custom family is active switches to `ubunt
 
 Design: `docs/superpowers/specs/2026-11-12-browser-extension-design.md`.
 
+- Load on busy pages: the `Recolorer` forgets elements the page removes (MutationObserver
+  `removedNodes`, at idle; moved nodes are kept) so long-lived pages (chats, feeds) do not
+  grow its maps. Late styles are rechecked with a backoff: right away after 5 s of quiet,
+  otherwise the gap doubles from 1 s up to 30 s, with one pending timer.
+  `browser/test/perf.mjs` measures CPU and memory with CDP (not a test).
 - `lib/browserPalette.js`: every `applyVariant` writes `~/.local/share/paletka/current.json`
   (`{version, active, family, name, dark, colors: {background, surface, foreground, muted,
   link, border, selection, accent, headerbar_bg, headerbar_fg}}`); Ubuntu writes
@@ -167,7 +176,8 @@ Design: `docs/superpowers/specs/2026-11-12-browser-extension-design.md`.
 - `browser-host/paletka-host.js` (gjs) + `nativeMessaging.js`: native messaging host
   `io.github.adamciktomas.paletka`. Sends `current.json` on connect and on every change
   (`Gio.FileMonitor`), records `hello` from the extension in `browser-host/seen-<browser>.json`,
-  exits when the browser closes stdin, accepts nothing else.
+  exits when the browser closes stdin, accepts nothing else. Messages that are not JSON are
+  skipped; a frame over 1 MiB ends the host.
 - `lib/browsers.js`: detects Chrome, Chromium (deb) and Firefox (deb or snap), copies the
   host to `~/.local/share/paletka/browser-host/` and writes one manifest per browser
   (`~/.config/google-chrome/NativeMessagingHosts/`, `~/.config/chromium/NativeMessagingHosts/`,
@@ -201,6 +211,14 @@ Design: `docs/superpowers/specs/2026-11-12-browser-extension-design.md`.
   `Eval`/`Screenshot`, and runs `tests/e2e/scenario.js` (apply, light/dark, GTK3/GTK4 probes,
   disable/enable restore, extension re-ordering, all families, Files restart while copying,
   Text Editor, restore, preferences). Screenshots go to `tests/e2e/out/`.
+  The nested session runs in a systemd user scope `paletka-e2e-*` with `RuntimeMaxSec=15min`;
+  on exit every process whose environment points into the run directory is stopped
+  (SIGTERM, then SIGKILL), and scopes and run directories of interrupted runs are swept at the
+  next start. `E2E_ANY_SHELL=1` loads Paletka on a Shell version `metadata.json` does not list.
+- `scripts/compat-matrix.sh [fedora manjaro debian]` — unit tests and the whole E2E scenario
+  in rootless podman containers of other distributions (`scripts/compat/check.sh`); logs and
+  screenshots in `dist/compat/`. Without logind (no systemd in the container) the seat
+  directory is hidden so the Shell does not look for it.
 
 Browser extension: `make browser-test` — `web-ext lint` for Firefox and `node:test` suites in
 real headless Chrome with Paletka's real host (live switching, fixtures for light/dark pages,
@@ -215,4 +233,6 @@ manual check (snap portal permission).
 - `make install` installs the zip for the current user.
 - `make browser` builds `browser/dist/paletka-chrome.zip` and `paletka-firefox.zip`; the
   Firefox one must be signed on addons.mozilla.org (`web-ext sign`) before release.
-- Version: `version-name` in `metadata.json` and the `po` headers.
+- Version: `version-name` in `metadata.json`, the `po` headers, `browser/package.json` and
+  both browser manifests; the preferences header shows it (`lib/prefs/header.js`). Changes
+  are listed in `CHANGELOG.md`.

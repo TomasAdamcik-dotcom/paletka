@@ -1,12 +1,18 @@
 # Paletka — user guide
 
-Paletka changes the colors of your whole Ubuntu desktop with one click: the top bar and
+Paletka changes the colors of your whole GNOME desktop with one click: the top bar and
 menus, apps, the terminal, the text editor, VS Code, the wallpaper and the icons. Every theme
 comes as a *family* with a light and a dark variant.
 
 ## Requirements
 
-- Ubuntu 26.04 (GNOME Shell 50).
+- GNOME Shell 48, 49, 50 or 51. Made for Ubuntu 26.04 (GNOME 50); also tested on Fedora 45
+  and Manjaro (GNOME 51), Fedora 43 (GNOME 49) and Debian 13 (GNOME 48).
+- Linux Mint (Cinnamon) and other desktops without GNOME Shell are not supported.
+- The plain look Paletka returns to is called *Ubuntu* on every distribution: it is your
+  original look, whatever it was.
+- On GNOME 48, GTK4 apps that are already open switch light/dark when they are reopened;
+  from GNOME 49 they switch right away.
 - Optional: VS Code (for themed VS Code), Ptyxis or GNOME Terminal, GNOME Text Editor.
 
 ## Installing
@@ -64,10 +70,16 @@ right away.
 3. Install the extension:
    - **Chrome / Chromium:** download `paletka-chrome.zip` from the
      [latest release](https://github.com/TomasAdamcik-dotcom/paletka/releases/latest) and unpack
-     it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick
-     the unpacked folder.
-   - **Firefox:** install the Paletka add-on from the latest release (`paletka-firefox.xpi`,
-     signed by Mozilla) by opening the file in Firefox.
+     it to a folder you keep (for example `~/paletka-chrome`). Open `chrome://extensions`,
+     turn on **Developer mode**, click **Load unpacked** and pick that folder. Chrome loads
+     the extension from the folder every time it starts, so do not delete it.
+     *Updating:* unpack the new `paletka-chrome.zip` into the same folder (replace the files)
+     and click the reload arrow on the Paletka card in `chrome://extensions`.
+   - **Firefox:** the add-on is not signed by Mozilla yet, so the release does not include it
+     and Firefox cannot install it permanently. To try it now, build it from source
+     (`make browser`), open `about:debugging#/runtime/this-firefox`, click **Load Temporary
+     Add-on…** and pick `browser/dist/firefox/manifest.json`. It stays until Firefox is
+     closed.
 4. **Firefox from the Ubuntu snap only:** the first time, Ubuntu asks whether Firefox may start
    Paletka. The question appears only while Firefox is the active window — click into Firefox
    and choose **Allow**.

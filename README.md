@@ -1,6 +1,6 @@
 # Paletka
 
-GNOME Shell 50 extension (Ubuntu 26.04) that switches whole-desktop color themes from
+GNOME Shell extension (48–51; made for Ubuntu 26.04) that switches whole-desktop color themes from
 Quick Settings — shell, GTK4/libadwaita and GTK3 apps, accent, terminal (Ptyxis, GNOME
 Terminal), GNOME Text Editor, VS Code, wallpaper and icon theme — and lets you create your
 own themes in a built-in editor.
@@ -10,7 +10,11 @@ families (Nord light uses the official Snow Storm colors, Dracula light the offi
 palette). Each family has a light and a dark variant.
 
 - [User guide](docs/user-guide.md) · [Návod v slovenčine](docs/navod.sk.md)
-- [Technical documentation](docs/technical.md)
+- [Technical documentation](docs/technical.md) · [Changelog](CHANGELOG.md)
+
+Tested on Ubuntu 26.04 (GNOME 50), Fedora 45 and Manjaro (51), Fedora 43 (49) and Debian 13
+(48) — see `scripts/compat-matrix.sh`. Linux Mint uses Cinnamon, not GNOME Shell, so Paletka
+does not apply there.
 
 ## Install
 
@@ -34,6 +38,8 @@ Firefox also gets the theme on its own window; Chrome's window can follow it too
 
 1. Open **Settings…** in the Theme menu → **Browsers** and turn on your browser.
 2. Install the extension in that browser (see the [user guide](docs/user-guide.md#web-pages)).
+   Chrome and Chromium load `paletka-chrome.zip` from the release unpacked; the Firefox add-on
+   is not signed by Mozilla yet, so Firefox can only load it as a temporary add-on for now.
 
 ## Turning it off and uninstalling
 
