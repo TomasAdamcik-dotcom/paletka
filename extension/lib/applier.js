@@ -53,8 +53,11 @@ function versionLess(a, b) {
 }
 
 export class Applier {
-    constructor({settings, fs, services, backup, paths, vendorDir, log = console.warn}) {
+    // gtk4MediaQueries: GTK 4.20 or later (GNOME 49), whose gtk.css can hold
+    // both variants.
+    constructor({settings, fs, services, backup, paths, vendorDir, gtk4MediaQueries = true, log = console.warn}) {
         this._settings = settings;
+        this._gtk4MediaQueries = gtk4MediaQueries;
         this._fs = fs;
         this._services = services;
         this._backup = backup;
@@ -319,7 +322,8 @@ export class Applier {
     async applyFamily(family, isDark, {restartServices}) {
         this._ensureSnapshot();
         this._adwGtk3 = this.ensureAdwGtk3();
-        this._fs.writeText(this._paths.gtk4Css, gtk4Css(family));
+        if (this._gtk4MediaQueries)
+            this._fs.writeText(this._paths.gtk4Css, gtk4Css(family));
         if (this._adwGtk3)
             this._writeGtk3Themes(family);
         this._applyPtyxis(family);
@@ -347,6 +351,8 @@ export class Applier {
             : `Adwaita${isDark ? '-dark' : ''}`;
         this._set(REFS.gtkTheme, gtkTheme);
         this._set(REFS.accent, nearestAccent(v.base.accent));
+        if (!this._gtk4MediaQueries)
+            this._fs.writeText(this._paths.gtk4Css, gtk4Css(family, {only: variantName(isDark)}));
 
         const termRefs = this._terminalRefs();
         this._backup.extend(Object.values(termRefs));

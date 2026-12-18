@@ -33,7 +33,7 @@ export const keys = {
 
 export const VSCODE_SETTINGS = '{\n    // mine\n    "editor.fontSize": 14\n}\n';
 
-export function setup({missingSchemas = [], foreignCss = true, defaultKeys = [], vscode = null} = {}) {
+export function setup({missingSchemas = [], foreignCss = true, defaultKeys = [], vscode = null, gtk4MediaQueries} = {}) {
     const fs = new GioFs();
     const root = tmpDir();
     const paths = defaultPaths({configDir: `${root}/config`, dataDir: `${root}/data`, cacheDir: `${root}/cache`});
@@ -73,7 +73,7 @@ export function setup({missingSchemas = [], foreignCss = true, defaultKeys = [],
     const composite = new CompositeSettings(settings, new JsonFileSettings({fs, log: () => {}}));
     const backup = new Backup({dir: paths.backupDir, fs, settings: composite});
     const applier = new Applier({settings: composite, fs, services, backup, paths,
-        vendorDir: `${EXT_DIR}/vendor/adw-gtk3`, log: () => {}});
+        vendorDir: `${EXT_DIR}/vendor/adw-gtk3`, gtk4MediaQueries, log: () => {}});
     return {fs, root, paths, settings, services, backup, applier, vscodeSettings,
         sol: loadBuiltin('solarized')};
 }

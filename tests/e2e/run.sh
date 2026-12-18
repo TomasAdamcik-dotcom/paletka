@@ -109,6 +109,12 @@ mkdir -p "$dir"
 echo '{"contributes":{"themes":[{"label":"Nord","uiTheme":"vs-dark"}]}}' > "$dir/package.json"
 CODE
 chmod +x "$E2E/bin/code"
+# Without a real VS Code (a test container) its built-in Solarized themes.
+if ! ls -d /snap/code/current/usr/share/code /usr/share/code /usr/lib/code >/dev/null 2>&1; then
+    dir="$E2E/home/.vscode/extensions/theme-solarized"
+    mkdir -p "$dir"
+    echo '{"contributes":{"themes":[{"label":"Solarized Light","uiTheme":"vs"},{"label":"Solarized Dark","uiTheme":"vs-dark"}]}}' > "$dir/package.json"
+fi
 # Never touch the real user systemd from the nested session.
 printf '#!/bin/sh\necho "$@" >> "$HOME/systemctl-calls.log"\n' > "$E2E/bin/systemctl"
 chmod +x "$E2E/bin/systemctl"
@@ -132,7 +138,15 @@ export XDG_CONFIG_HOME="$E2E/config" XDG_DATA_HOME="$E2E/data" XDG_CACHE_HOME="$
     E2E_ROOT="$ROOT" E2E_OUT="$OUT" E2E_UUID="$UUID" HOME="$E2E/home" PATH="$E2E/bin:$PATH"
 # No gvfs in the nested session: its daemons and their wsdd helper outlive it.
 export GIO_USE_VFS=local GVFS_DISABLE_FUSE=1
+# Ubuntu's session mode where there is one (other distributions: plain GNOME).
+SHELL_MODE=user
+[ -f /usr/share/gnome-shell/modes/ubuntu.json ] && SHELL_MODE=ubuntu
+# E2E_ANY_SHELL=1 loads Paletka on a GNOME Shell its metadata does not list
+# (to see whether another version works before listing it).
+export SHELL_MODE E2E_ANY_SHELL="${E2E_ANY_SHELL:-0}"
 unset WAYLAND_DISPLAY DISPLAY DBUS_SESSION_BUS_ADDRESS
+# Set by a real session; Files 51 does not start its D-Bus helper without it.
+export XDG_SESSION_TYPE=wayland
 
 IN_SCOPE=()
 if $USE_SCOPE; then
@@ -145,6 +159,7 @@ set +e
 "${IN_SCOPE[@]}" dbus-run-session -- bash -c '
     set -e
     gsettings set org.gnome.shell disable-user-extensions false
+    [ "$E2E_ANY_SHELL" = 1 ] && gsettings set org.gnome.shell disable-extension-version-validation true
     gsettings set org.gnome.shell enabled-extensions "[\"$E2E_UUID\", \"helper@paletka.test\"]"
     gsettings set org.gnome.shell.extensions.paletka restart-background-services false
     gsettings set org.gnome.desktop.interface gtk-theme Yaru
@@ -156,7 +171,7 @@ set +e
     gsettings set org.freedesktop.Tracker3.Miner.Files index-recursive-directories "[]" || true
     gsettings set org.freedesktop.Tracker3.Miner.Files index-single-directories "[]" || true
     gsettings set org.freedesktop.Tracker3.Miner.Files crawling-interval -2 || true
-    gnome-shell --headless --wayland --no-x11 --mode=ubuntu --virtual-monitor 1600x1000 \
+    gnome-shell --headless --wayland --no-x11 --mode="$SHELL_MODE" --virtual-monitor 1600x1000 \
         > "$E2E_OUT/shell.log" 2>&1 &
     SHELL_PID=$!
     trap "kill $SHELL_PID 2>/dev/null" EXIT

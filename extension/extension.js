@@ -6,6 +6,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
@@ -85,6 +86,8 @@ export default class PaletkaExtension extends Extension {
             backup: new Backup({dir: this._paths.backupDir, fs: this._fs, settings: this._gsettings}),
             paths: this._paths,
             vendorDir: `${this.path}/vendor/adw-gtk3`,
+            // GNOME Shell 49 comes with GTK 4.20.
+            gtk4MediaQueries: Number.parseInt(Config.PACKAGE_VERSION) >= 49,
             log,
         });
         this._queue = Promise.resolve();
@@ -170,6 +173,11 @@ export default class PaletkaExtension extends Extension {
             this._darkItem?.disconnect(this._darkClickedId);
         this._darkClickedId = 0;
         this._darkItem = null;
+        if (this._placeTileId)
+            GLib.source_remove(this._placeTileId);
+        this._placeTileId = 0;
+        this._tileGrid?.disconnectObject(this);
+        this._tileGrid = null;
         this._indicator?.destroy();
         this._indicator = null;
         this._gsettings?.destroy();
@@ -245,15 +253,36 @@ export default class PaletkaExtension extends Extension {
         });
         const quickSettings = Main.panel.statusArea.quickSettings;
         quickSettings.addExternalIndicator(this._indicator);
-        // Place the tile right after the stock Dark Style tile. There is no public
-        // API for the position or for that tile, so this uses the private
-        // _darkMode indicator and falls back to the default place without it.
-        const darkItem = quickSettings._darkMode?.quickSettingsItems?.[0];
-        if (darkItem && darkItem.get_parent() === toggle.get_parent())
+        // Quick Settings adds its stock tiles asynchronously, so they can come
+        // after this one (seen on GNOME 51): place it again once they are in.
+        this._tileGrid = toggle.get_parent();
+        this._tileGrid.connectObject('child-added', () => this._queuePlaceTile(), this);
+        this._placeTile();
+    }
+
+    _queuePlaceTile() {
+        // After the whole batch: placing in between would reverse the stock
+        // tiles, which are inserted one by one before this tile.
+        this._placeTileId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._placeTileId = 0;
+            this._placeTile();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Place the tile right after the stock Dark Style tile. There is no public
+    // API for the position or for that tile, so this uses the private
+    // _darkMode indicator and leaves the default place without it.
+    _placeTile() {
+        const toggle = this._indicator?.toggle;
+        const darkItem = Main.panel.statusArea.quickSettings._darkMode?.quickSettingsItems?.[0];
+        if (!toggle || !darkItem || darkItem.get_parent() !== toggle.get_parent())
+            return;
+        if (darkItem.get_next_sibling() !== toggle)
             toggle.get_parent().set_child_above_sibling(toggle, darkItem);
         // The stock Dark Style tile always goes back to Ubuntu (light or dark);
         // custom families are picked from the Theme tile.
-        if (darkItem) {
+        if (!this._darkItem) {
             this._darkItem = darkItem;
             this._darkClickedId = darkItem.connect('clicked', () => {
                 if (!isSystem(this._activeFamily()))

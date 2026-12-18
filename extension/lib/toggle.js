@@ -23,8 +23,10 @@ export const ThemeToggle = GObject.registerClass({
             title: _('Theme'),
             iconName: ICON,
             toggleMode: false,
-            menuButtonAccessibleName: _('Open theme menu'),
         });
+        // GNOME Shell 49 and later.
+        if ('menuButtonAccessibleName' in this)
+            this.menuButtonAccessibleName = _('Open theme menu');
         this._activeId = SYSTEM_ID;
         this._lastCustomId = null;
 

@@ -296,3 +296,14 @@ test('applier: a wallpaper file name with # or % becomes a valid URI', async () 
     await applier.applyFamily(f, false, {restartServices: false});
     assertEq(get(settings, keys.uri), `file://${root.replaceAll(' ', '%20')}/wallpaper%20%232%20100%25.png`);
 });
+
+test('applier: without GTK media queries gtk.css follows light/dark', async () => {
+    const {applier, fs, paths, sol} = setup({gtk4MediaQueries: false});
+    await applier.applyFamily(sol, false, {restartServices: false});
+    const css = () => fs.readText(paths.gtk4Css);
+    assert(css().includes('#fdf6e3;') && !css().includes('@media'), 'light only');
+    applier.applyVariant(sol, true);
+    assert(css().includes('#002b36;') && !css().includes('#fdf6e3;'), 'dark only');
+    applier.applyVariant(sol, false);
+    assert(css().includes('#fdf6e3;') && !css().includes('#002b36;'), 'light again');
+});

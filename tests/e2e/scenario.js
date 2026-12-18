@@ -184,6 +184,23 @@ step('2. tile sits right after Dark Style', () => {
     screenshot('01-quick-settings-ubuntu');
 });
 
+// Quick Settings adds its stock tiles asynchronously; on GNOME 51 they can come
+// after Paletka, inserted before its tile.
+step('2b. the tile goes back after Dark Style when tiles are added later', () => {
+    evalShell(`(async () => {${FIND_TOGGLE}
+        const St = (await import('gi://St')).default;
+        const grid = toggle.get_parent();
+        grid.set_child_above_sibling(toggle, null);
+        global._paletkaLate = [new St.Widget(), new St.Widget()];
+        for (const w of global._paletkaLate)
+            grid.insert_child_below(w, toggle);
+    })()`);
+    sleep(300);
+    const t = toggleInfo();
+    evalShell(`global._paletkaLate.forEach(w => w.destroy()), delete global._paletkaLate`);
+    assert(t.index === t.darkIndex + 1, `index ${t.index}, dark ${t.darkIndex}`);
+});
+
 step('3. selecting Solarized applies it', () => {
     selectFamily('Solarized');
     waitFor('gtk4 css', () => read(`${CONFIG}/gtk-4.0/gtk.css`)?.startsWith(HEADER));
@@ -357,6 +374,9 @@ function nautilusPids() {
     }
 }
 
+// Files 51 opens the reopened folders as tabs of one window.
+const isFolderOpen = dir => filesWindows().flat().some(uri => uri.endsWith(`/${dir}`));
+
 function filesWindows() {
     try {
         const [v] = call('org.gnome.Nautilus', '/org/freedesktop/FileManager1', 'org.freedesktop.DBus.Properties',
@@ -384,7 +404,7 @@ step('7c. Files restarts by itself and reopens its windows with the new theme', 
         return now.length > 0 && !now.some(p => before.includes(p));
     }, 20000);
     for (const dir of ['Documents', 'Music'])
-        waitFor(`window ${dir} reopened`, () => filesWindows().some(w => w[0]?.endsWith(`/${dir}`)), 15000);
+        waitFor(`window ${dir} reopened`, () => isFolderOpen(dir), 15000);
     const titles = evalShell(`Main.messageTray.getSources().flatMap(s => s.notifications.map(n => n.title))`);
     assert(!titles.some(t => t.includes('Files')), `no Files notification: ${titles}`);
     assert(read(`${HOME}/systemctl-calls.log`)?.includes('try-restart xdg-desktop-portal-gnome.service'),
@@ -399,6 +419,7 @@ step('7d. Files is not restarted while it copies, but right after', () => {
         return new TextDecoder().decode(out).trim();
     };
     const before = nautilusPids();
+    const firstTabs = filesWindows().map(w => w[0]);
     // Fire and forget: the call may only return when the copy is done.
     bus.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2', 'org.gnome.Nautilus.FileOperations2',
         'CopyURIs', new GLib.Variant('(assa{sv})', [[`file://${HOME}/copy-src`], `file://${HOME}/Documents`, {}]),
@@ -413,7 +434,10 @@ step('7d. Files is not restarted while it copies, but right after', () => {
         const now = nautilusPids();
         return now.length > 0 && !now.some(p => before.includes(p));
     }, 60000);
-    waitFor('window reopened', () => filesWindows().some(w => w[0]?.endsWith('/Documents')), 15000);
+    waitFor('windows reopened', () => {
+        const open = filesWindows().flat();
+        return firstTabs.length > 0 && firstTabs.every(uri => open.includes(uri));
+    }, 15000);
     ext.set_boolean('restart-background-services', false);
 });
 
@@ -545,14 +569,17 @@ step('8. back to Ubuntu restores everything', () => {
 });
 
 if (GLib.getenv('E2E_PREFS') !== '0') {
+    // Fedora keeps it in lib64.
+    const SHELL_LIBDIR = ['/usr/lib/gnome-shell', '/usr/lib64/gnome-shell']
+        .find(d => GLib.file_test(d, GLib.FileTest.IS_DIR));
     const extDir = `${DATA}/gnome-shell/extensions/${UUID}`;
     for (const [mode, shot] of [['list', '07-prefs-list'], ['editor', '08-prefs-editor'], ['browsers', '08b-prefs-browsers']]) {
         step(`9. preferences ${mode} page renders without errors`, () => {
             const launcher = new Gio.SubprocessLauncher({
                 flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
             });
-            launcher.setenv('GI_TYPELIB_PATH', '/usr/lib/gnome-shell/girepository-1.0', true);
-            launcher.setenv('LD_LIBRARY_PATH', '/usr/lib/gnome-shell', true);
+            launcher.setenv('GI_TYPELIB_PATH', `${SHELL_LIBDIR}/girepository-1.0`, true);
+            launcher.setenv('LD_LIBRARY_PATH', SHELL_LIBDIR, true);
             const proc = launcher.spawnv(['gjs', '-m', `${ROOT}/tests/e2e/prefs-smoke.js`, extDir, mode, '5']);
             sleep(3500);
             screenshot(shot);

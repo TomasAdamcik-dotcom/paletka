@@ -19,6 +19,15 @@ test('gtkCss: gtk4 has light vars then dark media query', () => {
     assert(!css.includes('--panel-bg-color'), 'shell-only keys omitted');
 });
 
+test('gtkCss: gtk4 without media queries (GTK before 4.20) has only one variant', () => {
+    const dark = gtk4Css(sol, {only: 'dark'});
+    assert(dark.startsWith(GENERATED_HEADER), 'header first');
+    assert(!dark.includes('@media'), 'no media query');
+    assert(dark.includes('--window-bg-color: #002b36;') && !dark.includes('#fdf6e3;'), 'dark only');
+    const light = gtk4Css(sol, {only: 'light'});
+    assert(light.includes('--window-bg-color: #fdf6e3;') && !light.includes('@media'), 'light only');
+});
+
 test('gtkCss: gtk3 theme imports adw-gtk3 and adds one variant of named colors', () => {
     const css = gtk3ThemeCss(sol, true, '/x/themes/adw-gtk3-dark/gtk-3.0/gtk.css');
     assert(css.startsWith(GENERATED_HEADER));

@@ -37,7 +37,15 @@ function rootBlock(palette, indent) {
     return `${indent}:root {\n${lines.join('\n')}\n${indent}}`;
 }
 
-export function gtk4Css(family) {
+// `only` ('light' or 'dark') writes one variant, for GTK before 4.20 (GNOME 48),
+// which has no @media in CSS: it is rewritten at every light/dark switch then.
+export function gtk4Css(family, {only = null} = {}) {
+    if (only) {
+        return `${GENERATED_HEADER}
+/* Theme: ${family.name} */
+${rootBlock(resolveVariant(family[only], only === 'dark'), '')}
+`;
+    }
     const light = resolveVariant(family.light, false);
     const dark = resolveVariant(family.dark, true);
     return `${GENERATED_HEADER}
